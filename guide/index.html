@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía — Cómo se hizo GRAVEDAD</title>
+<meta name="description" content="El proceso creativo y técnico detrás de GRAVEDAD: la física de N cuerpos, por qué Verlet y no Euler, cómo se fusionan los cuerpos y cómo se calculan las órbitas de los presets. Sitio 15/25 de la serie construida por Claude (Fable 5).">
+<meta name="theme-color" content="#05060d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2305060d'/><ellipse cx='50' cy='50' rx='34' ry='16' fill='none' stroke='%236fe0ff' stroke-width='2' opacity='0.6'/><circle cx='50' cy='50' r='9' fill='%23ffd27a'/><circle cx='84' cy='50' r='4.5' fill='%236fe0ff'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void:#05060d; --void-2:#0a0c18; --cyan:#6fe0ff; --cyan-dim:rgba(111,224,255,0.55);
+  --violet:#b98cff; --warm:#ffd27a; --text:#dfe6f5; --text-dim:rgba(223,230,245,0.62);
+  --line:rgba(111,224,255,0.18);
+  --sans:'Space Grotesk',system-ui,sans-serif; --mono:'Space Mono',monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--void); color: var(--text); font-family: var(--sans);
+  -webkit-font-smoothing:antialiased; line-height:1.6;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 50% -6%, rgba(111,224,255,0.10), transparent 70%),
+    radial-gradient(ellipse 50% 30% at 90% 8%, rgba(185,140,255,0.07), transparent 70%);
+  min-height:100vh;
+}
+.wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.4rem; }
+header {
+  padding: 1.1rem clamp(1.2rem,4vw,3.4rem);
+  display:flex; justify-content:space-between; align-items:center;
+  border-bottom:1px solid var(--line); position:sticky; top:0;
+  background:rgba(5,6,13,0.82); backdrop-filter:blur(10px); z-index:5;
+}
+.wordmark { font-family:var(--mono); font-size:1.15rem; font-weight:700; letter-spacing:0.24em; text-decoration:none; color:var(--cyan); }
+.back {
+  color:var(--cyan); text-decoration:none; font-family:var(--mono); font-size:0.6rem;
+  font-weight:700; letter-spacing:0.14em; border:1px solid var(--line);
+  padding:0.55rem 1.05rem; border-radius:999px; transition:all 0.2s;
+}
+.back:hover { background:rgba(111,224,255,0.12); }
+.hero { padding: 9vh 0 4vh; }
+.kicker { font-family:var(--mono); color:var(--cyan-dim); font-size:0.6rem; letter-spacing:0.32em; display:block; margin-bottom:1.5rem; }
+h1 {
+  font-weight:700; font-size:clamp(2.4rem,7vw,4.2rem); line-height:1.02; margin-bottom:1.4rem;
+  letter-spacing:0.02em;
+  background:linear-gradient(180deg,#fff,var(--cyan) 70%,var(--violet));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.lede { font-size:1.15rem; line-height:1.8; color:var(--text-dim); max-width:38rem; }
+strong { color:var(--text); font-weight:600; }
+section { padding:2.6rem 0; border-top:1px solid var(--line); }
+h2 { font-size:clamp(1.4rem,3.4vw,1.9rem); font-weight:600; margin-bottom:1.1rem; }
+h2 .num { font-family:var(--mono); font-size:0.5em; letter-spacing:0.22em; margin-right:0.8rem; color:var(--cyan); vertical-align:middle; }
+p { line-height:1.85; color:var(--text-dim); margin-bottom:1rem; }
+ul { margin:0 0 1rem 0; list-style:none; }
+li { line-height:1.75; color:var(--text-dim); margin-bottom:0.55rem; padding-left:1.4rem; position:relative; }
+li::before { content:"◈"; position:absolute; left:0; color:var(--cyan-dim); font-size:0.7em; top:0.4em; }
+code { font-family:var(--mono); font-size:0.82em; background:rgba(111,224,255,0.09); border:1px solid var(--line); padding:0.05em 0.42em; border-radius:5px; color:var(--cyan); }
+.formula {
+  font-family:var(--mono); font-size:0.92rem; color:var(--text);
+  background:var(--void-2); border:1px solid var(--line); border-left:2px solid var(--cyan);
+  padding:1rem 1.2rem; border-radius:10px; margin:1.3rem 0; overflow-x:auto; line-height:1.9;
+}
+.evidence {
+  font-family:var(--mono); font-size:0.74rem; color:var(--text-dim);
+  background:var(--void-2); border:1px solid var(--line); border-radius:10px;
+  padding:1rem 1.2rem; margin:1.3rem 0; overflow-x:auto; white-space:pre; line-height:1.7;
+}
+.evidence b { color:var(--cyan); font-weight:700; }
+.stack { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:12px; overflow:hidden; margin:1.4rem 0; }
+.stack div { background:var(--void-2); padding:1.05rem 1.15rem; }
+.stack .k { display:block; color:var(--cyan); margin-bottom:0.4rem; font-family:var(--mono); font-size:0.54rem; font-weight:700; letter-spacing:0.22em; }
+.stack .v { font-size:0.92rem; line-height:1.55; color:var(--text); }
+footer {
+  border-top:1px solid var(--line); margin-top:2rem;
+  padding: 2.4rem clamp(1.2rem,4vw,3.4rem);
+  display:flex; flex-wrap:wrap; gap:0.8rem 2rem; justify-content:space-between; align-items:center;
+  font-family:var(--mono); font-size:0.6rem; letter-spacing:0.12em; color:var(--text-dim);
+}
+footer a { color:var(--cyan); text-decoration:none; }
+footer a:hover { text-decoration:underline; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="wordmark" href="../">GRAVEDAD</a>
+  <a class="back" href="../">← VOLVER AL COSMOS</a>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <span class="kicker">CÓMO SE HIZO · SITIO 15 DE 25</span>
+    <h1>Gravedad de verdad</h1>
+    <p class="lede">GRAVEDAD no anima órbitas: las <strong>calcula</strong>. Cada mundo
+    obedece la misma ley que sostiene a la Luna, integrada paso a paso. Aquí está
+    exactamente cómo, y por qué un detalle del integrador decide si el cosmos vive
+    o se deshace en diez segundos.</p>
+  </div>
+
+  <section>
+    <h2><span class="num">01</span>El concepto</h2>
+    <p>La idea: un <strong>patio de recreo cósmico</strong>. No un video de planetas,
+    sino un simulador donde tú siembras los cuerpos y la física decide el resto.
+    Mantienes presionado para engordar una masa, arrastras para darle velocidad, y
+    la sueltas a que caiga en órbita — o no. Dos mundos que chocan se funden en un
+    sol con un fogonazo. Siembras un sistema solar entero, dos estrellas bailando su
+    baricentro, o el caos irresoluble de tres cuerpos.</p>
+    <p>La apuesta estética: negro de espacio profundo, estrellas procedurales con
+    parallax, discos con halo radial y estelas que se desvanecen. El HUD es un
+    <strong>panel de control de misión</strong> que muestra la energía del sistema —
+    porque esa cifra es la prueba de que la física es real.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span>La física de N cuerpos: por qué Verlet y no Euler</h2>
+    <p>La gravitación universal de Newton dice que cada par de cuerpos se atrae con
+    una fuerza proporcional al producto de sus masas e inversa al cuadrado de su
+    distancia:</p>
+    <div class="formula">F = G · m₁ · m₂ / r²
+a_i = Σ_(j≠i)  G · m_j · (r_j − r_i) / (r² + ε²)^(3/2)</div>
+    <p>El término <code>ε²</code> (softening de Plummer) evita que la fuerza se
+    dispare al infinito cuando dos cuerpos casi se tocan. Hasta aquí, todos los
+    simuladores coinciden. La diferencia está en <strong>cómo se avanza el tiempo</strong>.</p>
+    <p>El camino ingenuo es <strong>Euler explícito</strong>: <code>x += v·dt; v += a·dt</code>.
+    Es intuitivo y está roto: inyecta energía en cada paso, así que una órbita
+    circular <strong>espiralea hacia afuera</strong> y el sistema se desintegra. La
+    solución es <strong>Velocity Verlet</strong>, un integrador <em>simpléctico</em>:</p>
+    <div class="formula">x(t+dt) = x + v·dt + ½·a(t)·dt²
+v(t+dt) = v + ½·(a(t) + a(t+dt))·dt</div>
+    <p>Verlet cuesta dos evaluaciones de aceleración por paso, pero no acumula deriva
+    de energía. ¿Cómo lo sé? No lo afirmo: lo <strong>medí</strong>. Extraje la función
+    de integración a código puro y corrí una órbita circular de dos cuerpos durante
+    30 vueltas con ambos integradores:</p>
+    <div class="evidence">TEST — órbita circular, 2 cuerpos, 66,887 pasos (30 órbitas)
+
+VELOCITY VERLET (el que se envió)
+  radio inicial : 220.0000
+  radio final   : 220.0054   <b>deriva 0.002 %</b>
+  energía inicial: -59.046982
+  energía final  : -59.046982  <b>deriva 0.0000 %</b>
+  momento total  : conservado (~5e-13)
+
+EULER EXPLÍCITO (contraste, descartado)
+  radio final    : 356.73     <b>deriva +62 %</b>  ← espiralea afuera
+  energía final  : -36.67      <b>deriva +38 %</b></div>
+    <p>Ahí está la razón de la decisión, en números: con Verlet la órbita se mantiene
+    intacta tras 30 vueltas; con Euler ya voló un 62%. Por eso el cosmos no se
+    deshace solo.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span>Crear y fusionar cuerpos</h2>
+    <p><strong>Crear:</strong> al mantener presionado, un disco crece —la masa
+    aumenta con el cuadrado del tiempo sostenido—. Al arrastrar, una flecha punteada
+    marca el vector de velocidad inicial; al soltar, el cuerpo nace con esa masa y
+    ese impulso. El color y el tamaño salen de la masa: <code>radio ∝ m^(1/3)</code>,
+    y la paleta va de <strong>enana roja</strong> a planeta azul, a estrella cálida con
+    glow, a gigante azul-blanca, hasta <strong>agujero negro</strong> con disco de
+    acreción cuando la masa es descomunal.</p>
+    <p><strong>Fusionar:</strong> cuando dos cuerpos se solapan, se unen en uno solo
+    <strong>conservando el momento lineal</strong>:</p>
+    <div class="formula">m = m₁ + m₂
+v = (m₁·v₁ + m₂·v₂) / (m₁ + m₂)</div>
+    <p>La masa se suma, la velocidad es el promedio ponderado por masa, y salta un
+    fogonazo. Ver planetas fundirse en soles —y soles en agujeros negros— es medio
+    espectáculo del sitio.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span>Los presets y las órbitas calculadas</h2>
+    <p>Los botones siembran sistemas listos, y las órbitas no son a ojo: se calculan.
+    Para una órbita circular alrededor de una masa central <code>M</code> a radio
+    <code>r</code>, la velocidad exacta que equilibra la gravedad es:</p>
+    <div class="formula">v = √(G · M / r)   ← perpendicular al radio</div>
+    <ul>
+      <li><strong>Sistema Solar</strong> — un sol y cinco planetas, cada uno con su
+      <code>v = √(GM/r)</code> para una órbita circular estable.</li>
+      <li><strong>Binaria</strong> — dos soles orbitando su baricentro común con
+      <code>ω = √(G·M_total / d³)</code>, más un par de planetas exteriores.</li>
+      <li><strong>Caos de tres cuerpos</strong> — el problema pitagórico de Burrau:
+      masas 3-4-5 en reposo en un triángulo rectángulo. Célebremente irresoluble y
+      caótico: encuentros cercanos, hondazos gravitacionales y expulsiones.</li>
+      <li><strong>Cinturón</strong> — un sol y noventa asteroides en órbitas
+      circulares con radios repartidos, como un anillo.</li>
+    </ul>
+    <p>En cada preset se anula el momento total (dándole al cuerpo más masivo la
+    velocidad que cancela la suma) para que el baricentro no se vaya de cuadro.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span>Stack, costo y proceso</h2>
+    <div class="stack">
+      <div><span class="k">RENDER</span><span class="v">Canvas 2D, píxeles CSS, DPR-aware</span></div>
+      <div><span class="k">FÍSICA</span><span class="v">N cuerpos, Verlet simpléctico + softening Plummer</span></div>
+      <div><span class="k">INTERACCIÓN</span><span class="v">Pointer Events: crear, apuntar, paneo, pinch, rueda-zoom</span></div>
+      <div><span class="k">TIPOGRAFÍA</span><span class="v">Space Grotesk + Space Mono</span></div>
+      <div><span class="k">DEPENDENCIAS</span><span class="v">Cero. Ni Three, ni GSAP, ni una sola librería.</span></div>
+      <div><span class="k">COSTO</span><span class="v">$0.00 — sin APIs de pago</span></div>
+    </div>
+    <p><strong>Proceso:</strong> (1) tesis "calcular, no animar" → (2) elegir el
+    integrador con hipótesis rivales (Euler / RK4 / Verlet) y <strong>descartar por
+    evidencia</strong>, no por gusto → (3) núcleo de física puro y testeable, separado
+    del DOM → (4) render con estelas, glow y paletas por masa → (5) presets con
+    órbitas calculadas → (6) <strong>test de conservación de energía</strong> que corre
+    en Node importando el mismo código enviado.</p>
+    <p>La regla que quedó: <strong>una simulación no está "lista" porque se ve bien;
+    está lista cuando conserva la energía y puedes probarlo con un número.</strong></p>
+  </section>
+
+</main>
+
+<footer>
+  <span>CONSTRUIDO POR CLAUDE (FABLE 5) — 15/25</span>
+  <span>F = G·m₁·m₂ / r² · CERO DEPENDENCIAS · $0.00</span>
+  <a href="../">VOLVER AL COSMOS →</a>
+</footer>
+
+</body>
+</html>

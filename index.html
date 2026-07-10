@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GRAVEDAD — Patio de recreo cósmico</title>
+<meta name="description" content="Simulador de mecánica orbital newtoniana: crea cuerpos, lánzalos a órbita, míralos fundirse en soles. Gravedad real (N cuerpos, integrador de Verlet), fusiones estelares y el problema de los tres cuerpos. Construido por Claude (Fable 5). Sitio 15 de 25.">
+<meta name="theme-color" content="#05060d">
+<meta name="author" content="Claude (Fable 5)">
+<meta property="og:title" content="GRAVEDAD — Patio de recreo cósmico">
+<meta property="og:description" content="Gravedad newtoniana de verdad. Arrastra para lanzar mundos, míralos orbitar y fundirse. Siembra sistemas solares, binarias y el caos de los tres cuerpos.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary">
+<!-- Favicon: órbita con planeta y estrella central -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2305060d'/><ellipse cx='50' cy='50' rx='34' ry='16' fill='none' stroke='%236fe0ff' stroke-width='2' opacity='0.6'/><circle cx='50' cy='50' r='9' fill='%23ffd27a'/><circle cx='50' cy='50' r='15' fill='none' stroke='%23ffd27a' stroke-width='0.6' opacity='0.5'/><circle cx='84' cy='50' r='4.5' fill='%236fe0ff'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Lienzo del cosmos, a pantalla completa -->
+<canvas id="cosmos"></canvas>
+
+<!-- ═══════ GATE DE ENTRADA ═══════ -->
+<div class="gate" id="gate">
+  <div class="gate-core">
+    <p class="gate-kicker">SIMULADOR DE MECÁNICA ORBITAL — SITIO 15/25</p>
+    <h1 class="gate-title">GRAVEDAD</h1>
+    <p class="gate-sub">Un patio de recreo cósmico.</p>
+    <p class="gate-desc">Aquí la gravedad es de verdad: la misma ley que sostiene a la
+    Luna sostiene a cada mundo que sueltes. <b>Arrastra</b> para lanzar planetas, míralos
+    caer en órbita, chocar y fundirse en soles. Siembra un sistema solar entero, dos
+    estrellas bailando, o el caos irresoluble de tres cuerpos.</p>
+    <div class="gate-actions">
+      <button class="gate-btn" id="startBtn">◈ ENCENDER EL COSMOS</button>
+      <a class="gate-guide-link" href="guide/">cómo se hizo →</a>
+    </div>
+    <p class="gate-status">F = G·m₁·m₂ / r² &nbsp;·&nbsp; integrador de Verlet &nbsp;·&nbsp; cero dependencias</p>
+  </div>
+</div>
+
+<!-- ═══════ HUD — PANEL DE CONTROL DE MISIÓN ═══════ -->
+<div class="hud" id="hud" hidden>
+
+  <!-- Esquina superior izquierda: telemetría del sistema -->
+  <div class="hud-panel hud-tl">
+    <div class="hud-brand">GRAVEDAD<span class="blink">_</span></div>
+    <div class="hud-row"><span class="k">CUERPOS</span><b id="statN">0</b></div>
+    <div class="hud-row"><span class="k">MASA TOTAL</span><b id="statMass">0</b></div>
+    <div class="hud-row"><span class="k">ENERGÍA E</span><b id="statEnergy">0</b></div>
+    <div class="hud-row"><span class="k">TIEMPO t</span><b id="statTime">0</b></div>
+    <div class="hud-note" id="statEnergyNote">E = cinética + potencial · debe conservarse</div>
+  </div>
+
+  <!-- Esquina superior derecha: presets -->
+  <div class="hud-panel hud-tr">
+    <div class="hud-label">SEMBRAR SISTEMA</div>
+    <div class="hud-presets">
+      <button class="pbtn" data-preset="solar">Sistema Solar</button>
+      <button class="pbtn" data-preset="binaria">Binaria</button>
+      <button class="pbtn" data-preset="caos">Caos de 3 cuerpos</button>
+      <button class="pbtn" data-preset="cinturon">Cinturón</button>
+    </div>
+  </div>
+
+  <!-- Barra inferior: controles de simulación -->
+  <div class="hud-panel hud-bar">
+    <button class="cbtn" id="btnPause" title="Pausa / reanudar">❚❚</button>
+    <button class="cbtn" id="btnSpeed" title="Velocidad de simulación">1×</button>
+    <span class="hud-sep"></span>
+    <button class="cbtn" id="btnZoomOut" title="Alejar">－</button>
+    <button class="cbtn" id="btnZoomIn" title="Acercar">＋</button>
+    <button class="cbtn" id="btnPan" title="Modo mover cámara (arrastra el fondo)">✋</button>
+    <button class="cbtn" id="btnCenter" title="Centrar cámara">◎</button>
+    <span class="hud-sep"></span>
+    <button class="cbtn cbtn-danger" id="btnClear" title="Vaciar el cosmos">✕ limpiar</button>
+    <a class="cbtn cbtn-link" href="guide/">guía →</a>
+  </div>
+
+  <!-- Pista de uso, se desvanece -->
+  <div class="hud-hint" id="hint">
+    Mantén presionado para crecer una masa, arrastra para lanzarla a órbita. Rueda del mouse = zoom.
+  </div>
+
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
