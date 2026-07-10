@@ -72,10 +72,12 @@ html, body {
   margin-bottom: 1.6rem;
 }
 .gate-title {
-  font-size: clamp(3.2rem, 15vw, 8rem);
+  font-size: clamp(2.6rem, 11.5vw, 7rem);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
   line-height: 0.95;
+  max-width: 100%;
+  overflow-wrap: break-word;
   background: linear-gradient(180deg, #ffffff 0%, var(--cyan) 60%, var(--violet) 130%);
   -webkit-background-clip: text;
   background-clip: text;
