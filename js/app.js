@@ -691,13 +691,18 @@ if (typeof window !== 'undefined') { (function () {
   /* ═══════ GATE ═══════ */
   const gate = document.getElementById('gate');
   const hud = document.getElementById('hud');
-  document.getElementById('startBtn').addEventListener('click', () => {
+  function entrar() {
+    if (started) return;
     gate.classList.add('hidden');
     hud.hidden = false;
     started = true;
     // Sembrar un Sistema Solar de bienvenida (pausado si se pidió calma)
     preset('solar');
-  });
+  }
+  document.getElementById('startBtn').addEventListener('click', entrar);
+  gate.addEventListener('click', entrar);
+  // El cosmos se revela solo: nada de pantalla muerta con solo un título.
+  setTimeout(entrar, 2800);
 
   // Sistema decorativo orbitando de fondo en el gate (aunque no se haya entrado)
   // Se logra sembrando un mini-sistema y dejándolo correr; el gate translúcido
